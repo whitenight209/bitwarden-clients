@@ -282,5 +282,5 @@ apps/web/src/locales/en/messages.json
 apps/desktop/native-messaging-test-runner/package-lock.json  @bitwarden/team-platform-dev
 
 # Claude related files
-.claude/                           @bitwarden/team-ai-sme
+.claude/                           @bitwarden/team-ai-sme @bitwarden/tech-leads
 .mcp.json                          @bitwarden/team-ai-sme
