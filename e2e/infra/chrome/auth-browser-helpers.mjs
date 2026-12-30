@@ -166,7 +166,13 @@ export async function reachLoginPage(page) {
         await skip.click();
         return false;
       }
-      await clickText(page, "app-intro-carousel button", /^Log in$/);
+      // The welcome page and the legacy carousel share the same route.
+      const login = await visible(page, "#welcome-page_button_log-in");
+      if (login) {
+        await login.click();
+      } else {
+        await clickText(page, "app-intro-carousel button", /^Log in$/);
+      }
       return false;
     },
     Boolean,
