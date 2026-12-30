@@ -306,7 +306,12 @@ export class NativeMessagingMain {
                 path.join(value, "com.8bit.bitwarden.json"),
                 await this.generateFirefoxJson(sandboxedProxyBinaryPath),
               );
-            } else if (key === "Chrome" || key === "Chromium" || key === "Microsoft Edge") {
+            } else if (
+              key === "Chrome" ||
+              key === "Chromium" ||
+              key === "Microsoft Edge" ||
+              key === "Vivaldi"
+            ) {
               await this.writeManifest(
                 path.join(value, "com.8bit.bitwarden.json"),
                 await this.generateChromeJson(sandboxedProxyBinaryPath),
@@ -363,6 +368,11 @@ export class NativeMessagingMain {
     );
   }
 
+  /**
+   * @deprecated DuckDuckGo dropped support for the integration here
+   * https://github.com/duckduckgo/apple-browsers/pull/7877. We will drop support after a
+   * transition period.
+   */
   async generateDdgManifests() {
     const manifest = {
       name: "com.8bit.bitwarden",
@@ -582,6 +592,7 @@ export class NativeMessagingMain {
 
       // Community maintained
       Chromium: `${this.homedir()}/.var/app/org.chromium.Chromium/config/chromium/NativeMessagingHosts/`,
+      Vivaldi: `${this.homedir()}/.var/app/com.vivaldi.Vivaldi/config/vivaldi/NativeMessagingHosts/`,
     };
   }
 

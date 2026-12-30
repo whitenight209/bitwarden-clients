@@ -24,6 +24,7 @@ function runPlaywright() {
         "/opt/e2e/node_modules/@playwright/test/cli.js",
         "test",
         "--config=/project/e2e/playwright.browser.config.ts",
+        "--project=chromium",
         "--reporter=json",
         "--trace=off",
       ],
@@ -31,6 +32,7 @@ function runPlaywright() {
         cwd: "/project/e2e",
         env: {
           ...process.env,
+          E2E_REPO_ROOT: "/project",
           E2E_BROWSER_BUILD_DIR: "/extension-source",
           E2E_CHROME_EXECUTABLE: "/usr/local/bin/chrome-for-testing",
           PLAYWRIGHT_JSON_OUTPUT_FILE: resultPath,

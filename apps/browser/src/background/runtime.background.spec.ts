@@ -673,6 +673,7 @@ describe("RuntimeBackground vault referrer gating", () => {
   let runtimeBackground: RuntimeBackground;
   let environmentService: MockProxy<BrowserEnvironmentService>;
   let main: MockProxy<MainBackground>;
+  let messagingService: MockProxy<MessagingService>;
 
   beforeEach(() => {
     (chrome.runtime as any).onInstalled = { addListener: jest.fn() };
@@ -685,6 +686,7 @@ describe("RuntimeBackground vault referrer gating", () => {
       { key: Region.US, domain: "bitwarden.com", urls: { webVault: regionWebVaultUrl } },
     ] as RegionConfig[]);
 
+    messagingService = mock<MessagingService>();
     main = mock<MainBackground>();
     const accountService = mock<AccountService>();
     accountService.accounts$ = new BehaviorSubject({
@@ -699,7 +701,7 @@ describe("RuntimeBackground vault referrer gating", () => {
       main,
       accountService,
       environmentService,
-      messagingService: mock<MessagingService>(),
+      messagingService,
     });
   });
 
@@ -778,6 +780,47 @@ describe("RuntimeBackground vault referrer gating", () => {
       );
 
       expect(openSsoAuthResultPopout).not.toHaveBeenCalled();
+    });
+
+    describe("LastPass import callback", () => {
+      const lastPassMessage = (referrer?: string) => ({
+        command: "authResult",
+        code: "code",
+        state: "state",
+        lastpass: true,
+        referrer,
+      });
+      const sender = { tab: { id: 7 } } as chrome.runtime.MessageSender;
+      let closeTab: jest.SpyInstance;
+
+      beforeEach(() => {
+        closeTab = jest.spyOn(BrowserApi, "closeTab").mockResolvedValue(undefined);
+      });
+
+      afterEach(() => {
+        closeTab.mockRestore();
+      });
+
+      it("hands the code to the import page and closes the SSO tab, without opening the SSO popout", async () => {
+        await runtimeBackground.processMessageWithSender(
+          lastPassMessage("vault.selfhosted.test"),
+          sender,
+        );
+
+        expect(messagingService.send).toHaveBeenCalledWith("importCallbackLastPass", {
+          code: "code",
+          state: "state",
+        });
+        expect(openSsoAuthResultPopout).not.toHaveBeenCalled();
+        expect(closeTab).toHaveBeenCalledWith(7);
+      });
+
+      it("ignores the callback, and leaves the tab open, when the referrer is not a known vault", async () => {
+        await runtimeBackground.processMessageWithSender(lastPassMessage("attacker.test"), sender);
+
+        expect(messagingService.send).not.toHaveBeenCalled();
+        expect(closeTab).not.toHaveBeenCalled();
+      });
     });
   });
 

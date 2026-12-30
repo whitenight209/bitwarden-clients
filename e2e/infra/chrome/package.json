@@ -12,6 +12,7 @@
   "dependencies": {
     "@bitwarden/sdk-internal": "0.2.0-main.1258",
     "@playwright/test": "1.64.1",
+    "@simplewebauthn/server": "14.1.0",
     "puppeteer-core": "25.19.0"
   }
 }

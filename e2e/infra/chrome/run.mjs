@@ -356,7 +356,7 @@ async function runE2E() {
     await docker(["cp", `${options.extension}/.`, `${copier}:/extension-source`]);
     if (playwright) {
       for (const path of ["src", "tests", "playwright.base.ts", "playwright.browser.config.ts"]) {
-        await docker(["cp", join(repository, "e2e", path), `${copier}:/project/e2e/`]);
+        await docker(["cp", join(repository, "e2e", "playwright", path), `${copier}:/project/e2e/`]);
       }
     }
     await docker(["rm", copier]);
